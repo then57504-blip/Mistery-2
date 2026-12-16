@@ -15,8 +15,33 @@ export class NivelBase {
   async cargar() {}
 
   comenzar() {
+    const punto = this.juego.punto;
+    const restaurable = punto && typeof punto === 'object' &&
+      Number.isFinite(punto.x) && Number.isFinite(punto.z);
+
+    if (restaurable) {
+      this.restaurarCheckpoint(punto.estado);
+      this.colocarJugador(punto.x, punto.z, punto.yaw || 0);
+      if (this.juego.jugador && Number.isFinite(punto.pitch)) {
+        this.juego.jugador.pitch = punto.pitch;
+        this.juego.escena.camara.rotation.x = punto.pitch;
+      }
+    }
+
     this.enemigos.forEach((e) => { if (e.autoActivar !== false) e.activar(); });
+    this.alRestaurarCheckpoint();
+    if (!restaurable) this.juego.checkpoint('inicio', { silencioso: true });
   }
+
+  guardarCheckpoint() {
+    return { flags: { ...this.flags } };
+  }
+
+  restaurarCheckpoint(estado) {
+    if (estado && estado.flags) this.flags = { ...this.flags, ...estado.flags };
+  }
+
+  alRestaurarCheckpoint() {}
 
   actualizar(dt) {
     Parpadeo.actualizar(dt);

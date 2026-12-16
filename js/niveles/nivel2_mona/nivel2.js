@@ -31,6 +31,10 @@ export class Nivel2 extends NivelBase {
     });
     puerta(j, { x: 0, z: 7, eje: 'x', ancho: 2 });
     this.porton = puerta(j, { x: 0, z: -7, eje: 'x', ancho: 2, llave: 'llave_porton' });
+    if (this.marcas >= 3 && !this.tiene('llave_porton')) {
+      this.flags.llave = true;
+      this.llave = objeto(j, { x: 0, z: -1, y: 0, id: 'llave_porton' });
+    }
 
     // Vigas: sus lugares preferidos
     const perchas = [];
@@ -64,6 +68,7 @@ export class Nivel2 extends NivelBase {
         if (this.inv && !this.tiene('uv')) this.inv.agregar('uv', 1);
         this.flags.hablo = true;
         this._revisar();
+        this.juego.checkpoint('nivel2-don-chepe');
       }
     });
 
@@ -77,16 +82,22 @@ export class Nivel2 extends NivelBase {
     super.comenzar();
   }
 
+  alRestaurarCheckpoint() {
+    if (this.marcas >= 3) this.flags.llave = true;
+    this._revisar();
+  }
+
   _marca(id) {
     if (this._marcasEncontradas.has(id)) return;
     this._marcasEncontradas.add(id);
     this.marcas = this._marcasEncontradas.size;
     if (this.marcas >= 3 && !this.flags.llave) {
       this.flags.llave = true;
-      objeto(this.juego, { x: 0, z: -1, y: 0, id: 'llave_porton' });
+      this.llave = objeto(this.juego, { x: 0, z: -1, y: 0, id: 'llave_porton' });
       this.pensar('Algo metálico cayó al suelo, en el centro de la bodega.');
     }
     this._revisar();
+    this.juego.checkpoint(`nivel2-${id}`);
   }
 
   _revisar() {

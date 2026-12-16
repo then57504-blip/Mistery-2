@@ -289,11 +289,23 @@ export class Juego {
     });
   }
 
-  // Los niveles llaman a esto en los puntos seguros.
-  checkpoint(id) {
-    this.punto = id;
-    Guardado.guardarPartida(this._recopilar());
-    this.avisar('Progreso guardado', 1800);
+  checkpoint(id, { silencioso = false } = {}) {
+    const camara = this.escena.camara;
+    this.punto = {
+      id,
+      x: camara.position.x,
+      z: camara.position.z,
+      yaw: this.jugador ? this.jugador.yaw : camara.rotation.y,
+      pitch: this.jugador ? this.jugador.pitch : camara.rotation.x,
+      estado: this.nivel && this.nivel.guardarCheckpoint
+        ? this.nivel.guardarCheckpoint()
+        : null
+    };
+    const guardado = Guardado.guardarPartida(this._recopilar());
+    if (!silencioso || !guardado) {
+      this.avisar(guardado ? 'Progreso guardado' : 'No se pudo guardar el progreso.', 1800);
+    }
+    return guardado;
   }
 
   async nuevaPartida() {

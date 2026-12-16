@@ -110,6 +110,7 @@ export class Nivel4 extends NivelBase {
       if (!this.cegua.activo) this.cegua.activar({ repelida: true });
       else this.cegua.repeler(true);
       this.pensar('La cruz está completa. Ella no se atreve a acercarse.');
+      this.juego.checkpoint('nivel4-cruz-completa');
     }
   }
                }

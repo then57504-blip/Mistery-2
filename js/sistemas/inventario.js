@@ -2,7 +2,7 @@ import { OBJETOS as DATOS_OBJETOS } from '../datos/objetos.js';
 
 const $ = (id) => document.getElementById(id);
 
-const CAP_EQUIPO = 10;
+const CAP_EQUIPO = 16;
 const CAP_EVIDENCIA = 12;
 
 const catalogoDatos = Object.fromEntries(
@@ -128,6 +128,9 @@ export class Inventario {
     }
     this.juego.avisar(`Recogiste: ${this.info(id).nombre}`, 2200);
     this._pintar();
+    if (this.juego.checkpoint) {
+      this.juego.checkpoint(`objeto-${id}`, { silencioso: true });
+    }
     return true;
   }
 

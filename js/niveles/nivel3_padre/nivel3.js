@@ -100,6 +100,15 @@ export class Nivel3 extends NivelBase {
     if (this._t > 0.5) { this._t = 0; this._revisar(); }
   }
 
+  alRestaurarCheckpoint() {
+    if (!this.flags.ritual) return;
+    this.ritual = true;
+    this.padre.calmar(99999);
+    this.portonMayor.desbloquear();
+    if (this.juego.interaccion) this.juego.interaccion.quitar(this.altar);
+    this.objetivo('Sal de la iglesia.');
+  }
+
   _revisar() {
     if (this.ritual) return;
     const n = OFRENDAS.filter((o) => this.tiene(o)).length;
@@ -113,10 +122,12 @@ export class Nivel3 extends NivelBase {
       return;
     }
     this.ritual = true;
+    this.flags.ritual = true;
     this.padre.calmar(99999);
     this.portonMayor.desbloquear();
     if (this.juego.interaccion) this.juego.interaccion.quitar(this.altar);
     this.pensar('La campana dejó de sonar. La puerta ya cede.');
     this.objetivo('Sal de la iglesia.');
+    this.juego.checkpoint('nivel3-ritual');
   }
 }

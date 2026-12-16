@@ -91,10 +91,23 @@ export class Nivel1 extends NivelBase {
     super.comenzar();
   }
 
+  alRestaurarCheckpoint() {
+    const pistas = this.juego.pistas;
+    if (pistas) {
+      this.flags.huellas = this.flags.huellas || pistas.tiene('huellas_corral');
+      this.flags.guacal = this.flags.guacal || pistas.tiene('guacal');
+    }
+    if (this.flags.guacal) this.chancha.revelar();
+    this._revisar();
+  }
+
   _marcar(clave) {
     this.flags[clave] = true;
     if (clave === 'guacal') this.chancha.revelar();
     this._revisar();
+    if (clave === 'hablo' || clave === 'huellas' || clave === 'guacal') {
+      this.juego.checkpoint(`nivel1-${clave}`);
+    }
   }
 
   _revisar() {

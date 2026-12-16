@@ -78,7 +78,6 @@ export function puerta(juego, {
         if (!h.abierta && h.bloqueada) {
           if (llave && juego.inventario && juego.inventario.tiene(llave)) {
             h.bloqueada = false;
-            juego.inventario.quitar(llave);
             sonar(juego, 'llave');
             juego.avisar('Abriste la puerta con la llave.', 2500);
           } else {
@@ -111,7 +110,14 @@ export function contenedor(juego, {
   const p = eje === 'x' ? prof : ancho;
   const { mesh: cuerpo, caja } = bloque(juego, { x, z, ancho: a, prof: p, alto, textura, escala: 1 });
 
-  const h = { mesh: cuerpo, caja, pendiente: [...contenido], abierto: false };
+  const pendiente = contenido.filter((c) => {
+    if (c.objeto && juego.inventario && juego.inventario.tiene(c.objeto, c.cantidad || 1)) return false;
+    if (c.evidencia && juego.inventario && juego.inventario.tieneEvidencia(c.evidencia.id)) return false;
+    if (c.pista && juego.pistas && juego.pistas.tiene(c.pista.id)) return false;
+    if (c.nota && juego.pistas && juego.pistas.notas.some((n) => n.id === c.nota)) return false;
+    return true;
+  });
+  const h = { mesh: cuerpo, caja, pendiente, abierto: false };
 
   h.registro = registrar(juego, {
     objeto3d: cuerpo,
@@ -192,6 +198,8 @@ export function escondite(juego, {
 // ---------- Notas, objetos y pistas ----------
 
 export function nota(juego, { x = 0, z = 0, y = 0.9, nota: ref, rotY = 0 } = {}) {
+  if (juego.pistas && juego.pistas.notas.some((n) => n.id === ref)) return null;
+
   const m = mesh(new THREE.BoxGeometry(0.28, 0.01, 0.38), Texturas.material('papel', 1, 1));
   m.position.set(x, y + 0.01, z);
   m.rotation.y = rotY;
@@ -206,6 +214,8 @@ export function nota(juego, { x = 0, z = 0, y = 0.9, nota: ref, rotY = 0 } = {})
 }
 
 export function objeto(juego, { x = 0, z = 0, y = 0.9, id, cantidad = 1, color = 0xe6c36a, tam = 0.16 } = {}) {
+  if (juego.inventario && juego.inventario.tiene(id, cantidad)) return null;
+
   const m = mesh(new THREE.BoxGeometry(tam, tam, tam),
     new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, roughness: 0.6 }));
   m.position.set(x, y + tam / 2, z);

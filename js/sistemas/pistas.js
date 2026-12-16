@@ -1,4 +1,5 @@
 import { NOTAS } from '../datos/notas.js';
+import { COMBINACIONES } from '../datos/combinaciones.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -7,7 +8,7 @@ export class Pistas {
     this.juego = juego;
     this.abierto = false;
     this._catalogo = NOTAS;
-    this.combinaciones = [];
+    this.combinaciones = COMBINACIONES;
     this.reiniciar();
 
     $('panel-nota').querySelector('.cerrar').addEventListener('click', () => {
@@ -67,6 +68,9 @@ export class Pistas {
     if (this.juego.grimorio && this.juego.grimorio.pistaAgregada) {
       this.juego.grimorio.pistaAgregada(pista.id);
     }
+    if (this.juego.checkpoint) {
+      this.juego.checkpoint(`pista-${pista.id}`, { silencioso: true });
+    }
     return true;
   }
 
@@ -120,6 +124,9 @@ export class Pistas {
     this.abierto = true;
     if (this.juego.sonido) this.juego.sonido.efecto('nota');
     this.juego.panelCambio();
+    if (this.juego.checkpoint) {
+      this.juego.checkpoint(`nota-${id}`, { silencioso: true });
+    }
   }
 
   abrir() {
