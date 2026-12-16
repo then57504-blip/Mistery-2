@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Texturas } from './texturas.js';
-import { bloque, persona, malla as _m } from './modelos.js';
+import { bloque, persona } from './modelos.js';
 
 const sonar = (j, n) => { if (j.sonido && j.sonido.efecto) j.sonido.efecto(n); };
 const registrar = (j, datos) => (j.interaccion ? j.interaccion.registrar(datos) : null);
