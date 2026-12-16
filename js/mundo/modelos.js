@@ -96,14 +96,17 @@ function muro(juego, { cx, cz, largo, eje, alto, grosor, textura, huecos = [], a
     tramo(cursor, h.pos - h.ancho / 2);
     cursor = h.pos + h.ancho / 2;
 
-    const px = eje === 'x' ? cx + h.pos : cx;
-    const pz = eje === 'x' ? cz : cz + h.pos;
-    bloque(juego, {
-      x: px, z: pz, y: alturaPuerta, alto: alto - alturaPuerta,
-      ancho: eje === 'x' ? h.ancho : grosor,
-      prof: eje === 'x' ? grosor : h.ancho,
-      textura, colision: false
-    });
+    // El dintel solo existe si la pared es más alta que la puerta
+    if (alto > alturaPuerta + 0.05) {
+      const px = eje === 'x' ? cx + h.pos : cx;
+      const pz = eje === 'x' ? cz : cz + h.pos;
+      bloque(juego, {
+        x: px, z: pz, y: alturaPuerta, alto: alto - alturaPuerta,
+        ancho: eje === 'x' ? h.ancho : grosor,
+        prof: eje === 'x' ? grosor : h.ancho,
+        textura, colision: false
+      });
+    }
   });
   tramo(cursor, largo / 2);
 }
@@ -333,4 +336,4 @@ export function cadaver(juego, { x = 0, z = 0, rotY = 0, ...opciones } = {}) {
   sangre(juego, { x, z, radio: 1.0 });
   juego.colisiones.agregarCirculo(x, z, 0.5);
   return envoltorio;
-}
+    }
