@@ -78,6 +78,7 @@ export function puerta(juego, {
         if (!h.abierta && h.bloqueada) {
           if (llave && juego.inventario && juego.inventario.tiene(llave)) {
             h.bloqueada = false;
+            juego.inventario.quitar(llave);
             sonar(juego, 'llave');
             juego.avisar('Abriste la puerta con la llave.', 2500);
           } else {

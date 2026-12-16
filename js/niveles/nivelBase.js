@@ -45,7 +45,7 @@ export class NivelBase {
   terminar() {
     if (this.terminado) return;
     this.terminado = true;
-    this.juego.terminarNivel();
+    return this.juego.completarNivel();
   }
 
   // ---------- Ayudas ----------

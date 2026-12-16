@@ -1,10 +1,26 @@
+import { OBJETOS as DATOS_OBJETOS } from '../datos/objetos.js';
+
 const $ = (id) => document.getElementById(id);
 
 const CAP_EQUIPO = 10;
 const CAP_EVIDENCIA = 12;
 
+const catalogoDatos = Object.fromEntries(
+  Object.entries(DATOS_OBJETOS).map(([id, objeto]) => [
+    id,
+    {
+      ...objeto,
+      apilable: Number.isInteger(objeto.apilable)
+        ? objeto.apilable
+        : Number.isInteger(objeto.max) ? objeto.max : 1
+    }
+  ])
+);
+
 export const OBJETOS = {
+  ...catalogoDatos,
   pilas: {
+    ...catalogoDatos.pilas,
     nombre: 'Pilas', icono: '🔋', tipo: 'consumible', apilable: 4,
     descripcion: 'Recargan la linterna un 50 %.',
     al: (j) => {
@@ -21,6 +37,10 @@ export const OBJETOS = {
       j.jugador.curar(35);
       return true;
     }
+  },
+  fosforos: {
+    ...catalogoDatos.fosforos,
+    tipo: 'clave'
   },
   camara: { nombre: 'Cámara', icono: '📷', tipo: 'herramienta', descripcion: 'Fotografía evidencia. Con ella equipada aparece "Fotografiar" en los objetos.' },
   grabadora: { nombre: 'Grabadora', icono: '🎙️', tipo: 'herramienta', descripcion: 'Graba los testimonios importantes durante las entrevistas.' },
@@ -243,7 +263,9 @@ export class Inventario {
     texto.textContent = o.descripcion;
     d.append(titulo, texto);
 
-    if (o.tipo !== 'clave') {
+    const usable = o.tipo === 'herramienta' ||
+      (o.tipo === 'consumible' && typeof o.al === 'function');
+    if (usable) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = o.tipo === 'herramienta' ? (equipada === sel.id ? 'Guardar' : 'Equipar') : 'Usar';

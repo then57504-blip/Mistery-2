@@ -12,7 +12,10 @@ const MARCAS = [
 export class Nivel2 extends NivelBase {
   async cargar() {
     const j = this.juego;
-    this.marcas = 0;
+    this._marcasEncontradas = new Set(
+      MARCAS.filter((m) => j.pistas && j.pistas.tiene(m.id)).map((m) => m.id)
+    );
+    this.marcas = this._marcasEncontradas.size;
     this.ambiente({ fondo: 0x05050a, densidad: 0.05 });
     suelo(j, { ancho: 70, prof: 70, y: -0.02, textura: 'tierra' });
     this.limites(50, 50);
@@ -52,7 +55,7 @@ export class Nivel2 extends NivelBase {
     MARCAS.forEach((m) => pista(j, {
       x: m.x, z: m.z, uv: true, textura: 'sangre', tam: [0.7, 0.03, 0.7],
       pista: { id: m.id, titulo: 'Marca ultravioleta', texto: m.texto },
-      alExaminar: () => this._marca()
+      alExaminar: () => this._marca(m.id)
     }));
 
     testigo(j, {
@@ -74,8 +77,10 @@ export class Nivel2 extends NivelBase {
     super.comenzar();
   }
 
-  _marca() {
-    this.marcas++;
+  _marca(id) {
+    if (this._marcasEncontradas.has(id)) return;
+    this._marcasEncontradas.add(id);
+    this.marcas = this._marcasEncontradas.size;
     if (this.marcas >= 3 && !this.flags.llave) {
       this.flags.llave = true;
       objeto(this.juego, { x: 0, z: -1, y: 0, id: 'llave_porton' });

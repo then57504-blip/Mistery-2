@@ -1,16 +1,14 @@
+import { NOTAS } from '../datos/notas.js';
+
 const $ = (id) => document.getElementById(id);
 
 export class Pistas {
   constructor(juego) {
     this.juego = juego;
     this.abierto = false;
-    this._catalogo = {};
+    this._catalogo = NOTAS;
     this.combinaciones = [];
     this.reiniciar();
-
-    import('../datos/notas.js')
-      .then((m) => { this._catalogo = m.NOTAS || {}; })
-      .catch(() => {});
 
     $('panel-nota').querySelector('.cerrar').addEventListener('click', () => {
       this.cerrar();
@@ -52,11 +50,18 @@ export class Pistas {
     return this.encontradas.slice();
   }
 
-  // pista: { id, nombre, descripcion, lugar? }
+  // Acepta { id, nombre, descripcion } y { id, titulo, texto }.
   agregar(pista) {
     if (!pista || this.tiene(pista.id)) return false;
-    this.encontradas.push({ ...pista, descartada: false });
-    this.juego.avisar(`Pista anotada: ${pista.nombre}`, 2800);
+    const nombre = pista.nombre ?? pista.titulo;
+    const descripcion = pista.descripcion ?? pista.texto;
+    if (!pista.id || !nombre || !descripcion) {
+      this.juego.avisar('No se pudo registrar una pista incompleta.', 2800);
+      return false;
+    }
+
+    this.encontradas.push({ ...pista, nombre, descripcion, descartada: false });
+    this.juego.avisar(`Pista anotada: ${nombre}`, 2800);
     if (this.juego.sonido) this.juego.sonido.efecto('nota');
     if (this.juego.grimorio) this.juego.grimorio.marcarNuevo('pistas');
     if (this.juego.grimorio && this.juego.grimorio.pistaAgregada) {
