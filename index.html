@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Mateo Lacayo — Cazador Sobrenatural</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <div id="contenedor">
+
+    <!-- Aquí Three.js inserta el canvas -->
+    <div id="lienzo"></div>
+
+    <!-- Efectos de pantalla -->
+    <div id="vineta-danio"></div>
+    <div id="fundido"></div>
+
+    <!-- HUD -->
+    <div id="hud" hidden>
+      <div id="barras">
+        <div class="barra" id="barra-vida"><div class="relleno"></div></div>
+        <div class="barra" id="barra-bateria"><div class="relleno"></div></div>
+      </div>
+      <div id="objetivo"></div>
+      <div id="mira"></div>
+      <div id="aviso"></div>
+    </div>
+
+    <!-- Botón de interacción (se pulsa con el dedo o el mouse) -->
+    <div id="interaccion" hidden>
+      <button id="boton-interaccion" type="button">
+        <span id="interaccion-texto">Abrir</span>
+      </button>
+      <div id="interaccion-extra"></div>
+    </div>
+
+    <!-- Controles táctiles -->
+    <div id="tactil" hidden>
+      <div id="zona-movimiento">
+        <div id="joystick-base">
+          <div id="joystick-palanca"></div>
+        </div>
+      </div>
+      <div id="zona-mirar"></div>
+      <div id="botones-tactiles">
+        <button id="btn-correr" type="button">CORRER</button>
+        <button id="btn-luz" type="button">LUZ</button>
+        <button id="btn-agachar" type="button">AGACHAR</button>
+      </div>
+      <div id="botones-menu">
+        <button id="btn-mochila" type="button">MOCHILA</button>
+        <button id="btn-grimorio" type="button">GRIMORIO</button>
+        <button id="btn-pausa" type="button">II</button>
+      </div>
+    </div>
+
+    <!-- Mochila -->
+    <section id="panel-mochila" class="panel" hidden>
+      <header>
+        <h2>Mochila</h2>
+        <button class="cerrar" type="button" data-cerrar="panel-mochila">×</button>
+      </header>
+      <div class="cuerpo-doble">
+        <div>
+          <h3>Equipo</h3>
+          <div id="mochila-lista" class="rejilla"></div>
+          <h3>Evidencia</h3>
+          <div id="evidencia-lista" class="rejilla"></div>
+        </div>
+        <aside id="mochila-detalle">
+          <p>Selecciona un objeto.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Grimorio -->
+    <section id="panel-grimorio" class="panel" hidden>
+      <header>
+        <h2>Grimorio</h2>
+        <button class="cerrar" type="button" data-cerrar="panel-grimorio">×</button>
+      </header>
+      <nav id="grimorio-pestanas">
+        <button type="button" data-pestana="criaturas" class="activa">Criaturas</button>
+        <button type="button" data-pestana="pistas">Pistas</button>
+        <button type="button" data-pestana="notas">Notas</button>
+        <button type="button" data-pestana="mapa">Mapa</button>
+      </nav>
+      <div id="grimorio-contenido"></div>
+      <footer id="grimorio-paginas">
+        <button id="grimorio-anterior" type="button">‹</button>
+        <span id="grimorio-numero">1</span>
+        <button id="grimorio-siguiente" type="button">›</button>
+      </footer>
+    </section>
+
+    <!-- Entrevistas -->
+    <section id="panel-dialogo" class="panel panel-inferior" hidden>
+      <div id="dialogo-nombre"></div>
+      <div id="dialogo-texto"></div>
+      <div id="dialogo-opciones"></div>
+    </section>
+
+    <!-- Lectura de notas -->
+    <section id="panel-nota" class="panel" hidden>
+      <header>
+        <h2 id="nota-titulo"></h2>
+        <button class="cerrar" type="button" data-cerrar="panel-nota">×</button>
+      </header>
+      <div id="nota-texto"></div>
+    </section>
+
+    <!-- Pantallas -->
+    <section id="pantalla-cargando" class="pantalla">
+      <p>Cargando…</p>
+    </section>
+
+    <section id="pantalla-menu" class="pantalla" hidden>
+      <h1>Mateo Lacayo</h1>
+      <h2>Cazador Sobrenatural</h2>
+      <div class="botones-pantalla">
+        <button id="btn-jugar" type="button">Nueva partida</button>
+        <button id="btn-continuar" type="button" hidden>Continuar</button>
+        <button id="btn-ajustes" type="button">Ajustes</button>
+      </div>
+    </section>
+
+    <section id="pantalla-pausa" class="pantalla" hidden>
+      <h2>Pausa</h2>
+      <div class="botones-pantalla">
+        <button id="btn-reanudar" type="button">Reanudar</button>
+        <button id="btn-ajustes-pausa" type="button">Ajustes</button>
+        <button id="btn-salir" type="button">Salir al menú</button>
+      </div>
+    </section>
+
+    <section id="pantalla-ajustes" class="pantalla" hidden>
+      <h2>Ajustes</h2>
+      <div id="lista-ajustes">
+        <label>Volumen
+          <input id="ajuste-volumen" type="range" min="0" max="100" value="80">
+        </label>
+        <label>Sensibilidad de cámara
+          <input id="ajuste-sensibilidad" type="range" min="1" max="100" value="50">
+        </label>
+        <label>Modo zurdo
+          <input id="ajuste-zurdo" type="checkbox">
+        </label>
+        <label>Tamaño de botones
+          <input id="ajuste-botones" type="range" min="70" max="140" value="100">
+        </label>
+      </div>
+      <div class="botones-pantalla">
+        <button id="btn-ajustes-volver" type="button">Volver</button>
+      </div>
+    </section>
+
+    <section id="pantalla-muerte" class="pantalla" hidden>
+      <h2>Mateo no sobrevivió</h2>
+      <p id="muerte-texto"></p>
+      <div class="botones-pantalla">
+        <button id="btn-reintentar" type="button">Reintentar</button>
+        <button id="btn-menu-muerte" type="button">Menú principal</button>
+      </div>
+    </section>
+
+    <section id="pantalla-nivel" class="pantalla" hidden>
+      <h2 id="nivel-titulo"></h2>
+      <p id="nivel-subtitulo"></p>
+      <div class="botones-pantalla">
+        <button id="btn-nivel-seguir" type="button">Continuar</button>
+      </div>
+    </section>
+
+    <section id="pantalla-final" class="pantalla" hidden>
+      <h2>Fin</h2>
+      <p id="final-texto"></p>
+      <div class="botones-pantalla">
+        <button id="btn-menu-final" type="button">Menú principal</button>
+      </div>
+    </section>
+
+    <!-- Aviso para girar el teléfono -->
+    <div id="aviso-orientacion" hidden>
+      <p>Gira tu teléfono en horizontal para jugar.</p>
+    </div>
+
+    <noscript>
+      <p class="sin-js">Este juego necesita JavaScript para funcionar.</p>
+    </noscript>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+  </html>
