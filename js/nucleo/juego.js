@@ -8,12 +8,12 @@ import { Pantallas } from '../ui/pantallas.js';
 
 const $ = (id) => document.getElementById(id);
 
-// Cada nivel exporta una clase llamada `Nivel`.
+// Cada nivel exporta una clase llamada `Nivel1`, `Nivel2`, etc.
 const NIVELES = [
-  '../niveles/nivel1_chancha/nivel.js',
-  '../niveles/nivel2_mona/nivel.js',
-  '../niveles/nivel3_padre/nivel.js',
-  '../niveles/nivel4_cegua/nivel.js'
+  '../niveles/nivel1_chancha/nivel1.js',
+  '../niveles/nivel2_mona/nivel2.js',
+  '../niveles/nivel3_padre/nivel3.js',
+  '../niveles/nivel4_cegua/nivel4.js'
 ];
 
 // [propiedad en Juego, ruta, nombre exportado]
@@ -331,8 +331,9 @@ export class Juego {
   async _claseNivel(indice) {
     try {
       const modulo = await import(NIVELES[indice]);
-      if (!modulo.Nivel) throw new Error('no exporta "Nivel"');
-      return modulo.Nivel;
+      const nombre = `Nivel${indice + 1}`;
+      if (!modulo[nombre]) throw new Error(`no exporta "${nombre}"`);
+      return modulo[nombre];
     } catch (e) {
       console.warn(`[Juego] Nivel ${indice + 1} no disponible, uso la sala de prueba:`, e);
       this.faltantes.push(`${NIVELES[indice].split('/').slice(-2).join('/')} (${e.message})`);
