@@ -59,6 +59,9 @@ export class Pistas {
     this.juego.avisar(`Pista anotada: ${pista.nombre}`, 2800);
     if (this.juego.sonido) this.juego.sonido.efecto('nota');
     if (this.juego.grimorio) this.juego.grimorio.marcarNuevo('pistas');
+    if (this.juego.grimorio && this.juego.grimorio.pistaAgregada) {
+      this.juego.grimorio.pistaAgregada(pista.id);
+    }
     return true;
   }
 

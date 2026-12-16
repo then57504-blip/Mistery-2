@@ -1,3 +1,5 @@
+import { GRIMORIO } from '../datos/grimorio.js';
+
 const $ = (id) => document.getElementById(id);
 
 export class Grimorio {
@@ -6,15 +8,9 @@ export class Grimorio {
     this.abierto = false;
     this.pestana = 'criaturas';
     this.pagina = 0;
-    this._catalogo = {};
-    this._nuevas = new Set();
     this._pestanasNuevas = new Set();
     this._seleccion = null;
     this.reiniciar();
-
-    import('../datos/criaturas.js')
-      .then((m) => { this._catalogo = m.CRIATURAS || {}; })
-      .catch(() => {});
 
     $('panel-grimorio').querySelector('.cerrar').addEventListener('click', () => {
       this.cerrar();
@@ -62,12 +58,17 @@ export class Grimorio {
     if (this.abierto) this._pintar();
   }
 
-  // Añade una línea a la página de una criatura. Se escribe sola.
+  pistaAgregada(id) {
+    const desbloqueada = GRIMORIO.some((entrada) =>
+      entrada.requiere.includes(id) && this._disponible(entrada));
+    if (desbloqueada) this.marcarNuevo('criaturas');
+  }
+
+  // Registra un descubrimiento asociado a una criatura.
   descubrir(criatura, entrada) {
     const lista = this.conocido[criatura] || (this.conocido[criatura] = []);
     if (lista.includes(entrada)) return false;
     lista.push(entrada);
-    this._nuevas.add(`${criatura}:${entrada}`);
     this._pestanasNuevas.add('criaturas');
     this.juego.avisar('El grimorio escribió algo nuevo.', 3000);
     if (this.juego.sonido) this.juego.sonido.efecto('nota');
@@ -113,9 +114,12 @@ export class Grimorio {
     const j = this.juego;
 
     if (this.pestana === 'criaturas') {
-      return Object.keys(this.conocido)
-        .filter((id) => this._catalogo[id])
-        .map((id) => () => this._paginaCriatura(id));
+      return GRIMORIO
+        .filter((entrada) => this._disponible(entrada))
+        .map((entrada) => () => [
+          this._el('h3', entrada.titulo),
+          this._el('p', entrada.texto)
+        ]);
     }
 
     if (this.pestana === 'pistas') return [() => this._paginaPistas()];
@@ -128,6 +132,10 @@ export class Grimorio {
     }
 
     return [() => this._paginaMapa()];
+  }
+
+  _disponible(entrada) {
+    return entrada.requiere.every((id) => this.juego.pistas && this.juego.pistas.tiene(id));
   }
 
   _pintar() {
@@ -155,23 +163,6 @@ export class Grimorio {
 
     $('grimorio-anterior').disabled = this.pagina <= 0;
     $('grimorio-siguiente').disabled = this.pagina >= paginas.length - 1;
-    this._nuevas.clear();
-  }
-
-  _paginaCriatura(id) {
-    const c = this._catalogo[id];
-    const sabidas = this.conocido[id] || [];
-    const nodos = [this._el('h3', c.nombre)];
-    if (c.resumen) nodos.push(this._el('p', c.resumen));
-
-    (c.orden || Object.keys(c.entradas || {})).forEach((e) => {
-      if (sabidas.includes(e)) {
-        nodos.push(this._el('p', c.entradas[e], this._nuevas.has(`${id}:${e}`) ? 'nueva' : ''));
-      } else {
-        nodos.push(this._el('p', '… aún no sé esto.', 'bloqueada'));
-      }
-    });
-    return nodos;
   }
 
   _paginaPistas() {
