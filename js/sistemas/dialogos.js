@@ -1,17 +1,16 @@
+import { DIALOGOS } from '../datos/dialogos.js';
+
 const $ = (id) => document.getElementById(id);
 
 export class Dialogos {
   constructor(juego) {
     this.juego = juego;
     this.abierto = false;
-    this._cat = {};
+    this._cat = DIALOGOS;
     this._est = {};
     this._timer = null;
     this._alTerminar = null;
-
-    this._listo = import('../datos/testigos.js')
-      .then((m) => { this._cat = m.TESTIGOS || {}; })
-      .catch(() => {});
+    this._linea = 0;
 
     $('dialogo-texto').addEventListener('click', () => this._completar());
   }
@@ -28,9 +27,8 @@ export class Dialogos {
     this._est = (d && d.estado) || {};
   }
 
-  // ref: id de datos/testigos.js o un objeto con la misma forma.
-  async iniciar(ref, alTerminar) {
-    await this._listo;
+  // ref: id de datos/dialogos.js o un objeto con el mismo formato.
+  iniciar(ref, alTerminar) {
     const t = typeof ref === 'string' ? this._cat[ref] : ref;
     if (!t) {
       this.juego.avisar('No tiene nada que decir.');
@@ -47,8 +45,9 @@ export class Dialogos {
     $('dialogo-nombre').textContent = t.nombre;
     $('panel-dialogo').hidden = false;
     this.abierto = true;
+    this._linea = 0;
 
-    this._decir(t.saludo || '…');
+    this._decir(this._textoLinea(t.lineas && t.lineas[0]));
     this._opciones();
     this.juego.panelCambio();
   }
@@ -95,14 +94,29 @@ export class Dialogos {
     const cont = $('dialogo-opciones');
     cont.innerHTML = '';
 
-    (this.testigo.preguntas || []).filter((p) => this._disponible(p)).forEach((p) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'opcion' + (this.est.hechas.includes(p.id) ? ' usada' : '');
-      b.textContent = p.texto;
-      b.addEventListener('click', () => this._preguntar(p));
-      cont.appendChild(b);
-    });
+    if (this.testigo.lineas) {
+      if (this._linea < this.testigo.lineas.length - 1) {
+        const siguiente = document.createElement('button');
+        siguiente.type = 'button';
+        siguiente.className = 'opcion';
+        siguiente.textContent = 'Continuar';
+        siguiente.addEventListener('click', () => {
+          this._linea++;
+          this._decir(this._textoLinea(this.testigo.lineas[this._linea]));
+          this._opciones();
+        });
+        cont.appendChild(siguiente);
+      }
+    } else {
+      (this.testigo.preguntas || []).filter((p) => this._disponible(p)).forEach((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opcion' + (this.est.hechas.includes(p.id) ? ' usada' : '');
+        b.textContent = p.texto;
+        b.addEventListener('click', () => this._preguntar(p));
+        cont.appendChild(b);
+      });
+    }
 
     const fin = document.createElement('button');
     fin.type = 'button';
@@ -113,6 +127,10 @@ export class Dialogos {
       this.cerrar();
     });
     cont.appendChild(fin);
+  }
+
+  _textoLinea(linea) {
+    return linea ? `${linea.quien}: ${linea.texto}` : '…';
   }
 
   _preguntar(p) {
